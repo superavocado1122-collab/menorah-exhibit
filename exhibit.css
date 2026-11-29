@@ -220,8 +220,9 @@ em, i, cite { font-style: italic; }
 }
 .credit { font: 400 0.7rem/1.45 var(--sans); color: var(--ink-2); margin: 0.75rem auto 0; max-width: 46rem; text-align: center; }
 .w-media > .credit { margin: 0.75rem auto 0; }  /* beats ".slide p", which had removed the space above the credit line */
-.w-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; align-items: center; }
-.w-pair figure { margin: 0; }
+.w-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; align-items: end; }  /* pictures share a bottom edge, so their captions line up */
+.w-pair figure { margin: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+.w-pair figure > .zoom { align-self: end; }  /* pictures share a bottom edge and captions start on one line, even when one caption wraps */
 .w-pair figcaption { font: 500 0.7rem/1.35 var(--sans); color: var(--ink-2); margin-top: 0.4rem; text-align: center; }
 
 .w-text { padding: clamp(1.4rem, 3.4vh, 3rem) var(--gutter) 3rem clamp(0.8rem, 1.6vw, 1.6rem); min-width: 0; max-width: 44rem; }
@@ -244,9 +245,9 @@ em, i, cite { font-style: italic; }
 .label blockquote { margin: 0 0 1em; padding-left: 1rem; border-left: 1px solid var(--rule); font-style: italic; }
 .details { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.9rem; align-items: start; margin: 1.2rem 0 1.4rem; }
 .details figure { margin: 0; min-width: 0; }
-.details .crop { all: unset; display: block; box-sizing: border-box; width: 100%; position: relative; cursor: zoom-in; background: var(--mount); padding: 0.35rem; }
+.details .crop { all: unset; display: block; box-sizing: border-box; width: fit-content; max-width: 100%; position: relative; cursor: zoom-in; background: var(--mount); padding: 0.35rem; }
 .details .crop:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 3px; }
-.details .crop img { display: block; width: 100%; height: auto; max-height: 15rem; object-fit: contain; }
+.details .crop img { display: block; width: auto; max-width: 100%; height: auto; max-height: 15rem; }  /* the mount fits the picture, so the number sits on the picture */
 .details .num {
   position: absolute; left: 0.4rem; top: 0.4rem; width: 1.4rem; height: 1.4rem; border-radius: 50%;
   display: grid; place-items: center; font: 700 0.66rem/1 var(--sans);
@@ -271,6 +272,7 @@ em, i, cite { font-style: italic; }
 .slide-ref h3 { font: 600 0.74rem/1.4 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-ink); margin: 2rem 0 0.8rem; }
 .biblio { list-style: none; margin: 0; padding: 0; }
 .biblio li { padding-left: 1.6rem; text-indent: -1.6rem; margin: 0 0 0.7rem; font-size: 0.94em; line-height: 1.5; }
+.biblio a, .credits-list a, .slide-ref p a { overflow-wrap: anywhere; }
 .credits-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
 .credits-list li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; font: 400 0.8rem/1.5 var(--sans); align-items: start; padding-bottom: 0.9rem; border-bottom: 1px solid var(--rule); }
 .credits-list img { width: 4.5rem; height: 4.5rem; object-fit: cover; background: var(--mount); }
@@ -314,6 +316,7 @@ em, i, cite { font-style: italic; }
 .nav-btn .txt { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
 .nav-btn .dir { font: 700 0.68rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; }
 .nav-btn .ttl { font: 400 0.92rem/1.2 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 22rem; }
+.nav-btn .ttl:empty::before { content: "\00a0"; }  /* first and last screens: the button keeps the same height as the others */
 .progress { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
 .track { display: flex; gap: 3px; align-items: center; }
 .track .tick { width: 14px; height: 4px; background: var(--rule); border: 0; padding: 0; cursor: pointer; border-radius: 1px; }
@@ -363,6 +366,7 @@ em, i, cite { font-style: italic; }
 .present .full-only { display: none; }
 .present .present-only { display: block; }
 .present .w-text { --pfit: 1; padding-top: clamp(1rem, 2.6vh, 2.4rem); padding-bottom: 1.2rem; font-size: calc(1em * var(--pfit)); }
+.present .slide-title .t-text { --pfit: 1; padding-top: clamp(1.5rem, 5vh, 5.5rem); padding-bottom: clamp(1.5rem, 5vh, 5.5rem); font-size: calc(1em * var(--pfit)); }
 .present .w-text h2 { font-size: calc(clamp(1.7rem, min(1.2rem + 2.4vw, 5.4vh), 3.6rem) * var(--pfit)); }
 .present .w-text .when { font-size: calc(min(1rem, 2.2vh) * var(--pfit)); margin-bottom: 0.9rem; }
 .present .visibility { font-size: calc(min(1rem, 2.15vh) * var(--pfit)); }
@@ -372,12 +376,12 @@ em, i, cite { font-style: italic; }
 .present .slide-work.has-details .w-pair .zoom img { max-height: calc(100dvh - var(--nav-h) - 8rem - 27vh); }
 .p-details .details { display: flex; flex-wrap: nowrap; justify-content: center; gap: 1rem; margin: 1rem auto 0; max-width: 100%; }
 .p-details .details figure { flex: 0 1 13rem; min-width: 0; }
-.p-details .details .crop { padding: 0.25rem; }
-.p-details .details .crop img { height: 15vh; max-height: 15vh; width: 100%; object-fit: contain; }
+.p-details .details .crop { padding: 0.25rem; margin-inline: auto; }
+.p-details .details .crop img { width: auto; height: auto; max-width: 100%; max-height: 15vh; }
 .p-details .details figcaption { font: 400 0.84rem/1.35 var(--sans); color: var(--ink-2); margin-top: 0.4rem; }
 /* One close-up: picture and caption side by side */
 .p-details .details figure:only-child { flex: 0 1 auto; max-width: 36rem; margin: 0 auto; display: flex; align-items: center; gap: 1rem; }
-.p-details .details figure:only-child .crop { flex: 0 0 auto; width: auto; }
+.p-details .details figure:only-child .crop { flex: 0 0 auto; width: auto; margin: 0; }
 .p-details .details figure:only-child .crop img { width: auto; height: 19vh; max-height: 19vh; max-width: 16rem; }
 .p-details .details figure:only-child figcaption { margin-top: 0; font-size: 0.92rem; flex: 0 1 20rem; }
 

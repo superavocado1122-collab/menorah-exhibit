@@ -216,7 +216,7 @@
   function scheduleFitOnce() { clearTimeout(fitOnceTimer); fitOnceTimer = setTimeout(fitPresent, 30); }
   function fitPresent() {
     slides.forEach(function (sl) {
-      var w = sl.querySelector(".w-text"); if (w) w.style.removeProperty("--pfit");
+      var w = sl.querySelector(".w-text, .t-text"); if (w) w.style.removeProperty("--pfit");
       sl.querySelectorAll(".w-plate img").forEach(function (im) { im.style.maxHeight = ""; });
     });
     var s = slides[cur];
@@ -238,7 +238,7 @@
       }
     }
     if (!body.classList.contains("present")) return;
-    var wt = s.querySelector(".w-text");
+    var wt = s.querySelector(".w-text, .t-text");
     if (!wt) return;
     var f = 1;
     while (s.scrollHeight > s.clientHeight + 1 && f > 0.6) {
