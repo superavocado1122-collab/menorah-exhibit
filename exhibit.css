@@ -407,6 +407,20 @@ em, i, cite { font-style: italic; }
   .w-pair { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
   .w-pair figcaption { font-size: 0.66rem; }
 }
+/* Phones and narrow windows: the heading of each screen comes before its picture.
+   On work screens the text column is unwrapped so that its part line, title, and date
+   can be placed above the picture; the rest of the text follows the picture as before. */
+@media screen and (max-width: 860px) {
+  .slide-title { grid-template-rows: auto 42dvh; }
+  .slide-title .t-media { order: 0; }
+  .slide-work .w-text { display: contents; }
+  .slide-work .w-text > * { margin-left: var(--gutter); margin-right: var(--gutter); }
+  .slide-work .w-text > .overline { order: -3; margin-top: 1.3rem; }
+  .slide-work .w-text > h2 { order: -2; }
+  .slide-work .w-text > .when { order: -1; margin-bottom: 0; }
+  .slide-work .w-media { padding-bottom: 1.3rem; }
+  .slide-work .w-text > :last-child { margin-bottom: 2.5rem; }
+}
 
 /* ---------- Print: the whole exhibit as a catalogue ---------- */
 /* Room for the host's fixed badge (bottom right, about 200 by 64 px) */
