@@ -61,6 +61,8 @@ body {
   transition: background-color var(--dur) ease, color var(--dur) ease;
 }
 .js body { overflow: hidden; }
+/* Text cannot be selected or copied (exhibit.js also blocks copy, cut, and dragging). */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration-color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }

@@ -10,6 +10,11 @@
   var deck = doc.querySelector(".deck");
   var slides = Array.prototype.slice.call(doc.querySelectorAll(".deck > .slide"));
   if (!deck || !slides.length) return;
+
+  /* ---------- No selecting or copying of text (with user-select: none in exhibit.css) ---------- */
+  ["copy", "cut", "selectstart", "dragstart"].forEach(function (type) {
+    doc.addEventListener(type, function (e) { e.preventDefault(); });
+  });
   var n = slides.length, cur = -1;
   var baseTitle = doc.title;
 
@@ -90,6 +95,17 @@
     if (live) live.textContent = "Slide " + (cur + 1) + " of " + n + ": " + titleOf(cur);
   }
 
+  // Every screen opens at its top, however far the reader had scrolled it before leaving.
+  // Hidden screens are display:none, where scrollTop cannot be set and the browser keeps
+  // the old position, so this runs only after the screen has been shown.
+  function resetScroll(s) {
+    s.scrollTop = 0; s.scrollLeft = 0;
+    s.querySelectorAll("*").forEach(function (el) {
+      if (el.scrollTop) el.scrollTop = 0;
+      if (el.scrollLeft) el.scrollLeft = 0;
+    });
+  }
+
   var timers = [];
   function go(i, opts) {
     opts = opts || {};
@@ -103,8 +119,6 @@
       if (s !== to && s !== from) s.classList.remove("is-shown", "is-active", "leave-to-left", "leave-to-right", "enter-from-left", "enter-from-right");
     });
     to.classList.remove("leave-to-left", "leave-to-right");
-    to.scrollTop = 0;
-    var w = to.querySelector(".w-text"); if (w) w.scrollTop = 0;
     if (!from || opts.instant || reduce) {
       if (from) from.classList.remove("is-shown", "is-active", "leave-to-left", "leave-to-right");
       to.classList.add("is-shown", "is-active");
@@ -119,6 +133,7 @@
         from.classList.remove("is-shown", "leave-to-left", "leave-to-right");
       }, 650));
     }
+    resetScroll(to);
     cur = i;
     setHash(i);
     updateChrome();
