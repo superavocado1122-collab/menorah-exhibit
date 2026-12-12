@@ -137,7 +137,6 @@
     else if (act === "first") { e.preventDefault(); go(0); }
     else if (act === "contents") { e.preventDefault(); openContents(); }
     else if (act === "close-contents") { e.preventDefault(); closeContents(); }
-    else if (act === "present") { e.preventDefault(); togglePresent(); }
   });
 
   window.addEventListener("hashchange", function () {
@@ -164,7 +163,6 @@
       case "ArrowLeft": case "PageUp": e.preventDefault(); prev(); break;
       case "Home": if (!e.shiftKey) { e.preventDefault(); go(0); } break;
       case "End": if (!e.shiftKey) { e.preventDefault(); go(n - 1); } break;
-      case "Escape": if (body.classList.contains("present")) { e.preventDefault(); setPresent(false); } break;
     }
   });
 
@@ -211,12 +209,11 @@
     });
   }
 
-  /* ---------- Present mode: shrink a screen's text a little if it would need scrolling ---------- */
+  /* ---------- Fit each picture inside its frame ---------- */
   var fitOnceTimer = null;
-  function scheduleFitOnce() { clearTimeout(fitOnceTimer); fitOnceTimer = setTimeout(fitPresent, 30); }
-  function fitPresent() {
+  function scheduleFitOnce() { clearTimeout(fitOnceTimer); fitOnceTimer = setTimeout(fitPictures, 30); }
+  function fitPictures() {
     slides.forEach(function (sl) {
-      var w = sl.querySelector(".w-text, .t-text"); if (w) w.style.removeProperty("--pfit");
       sl.querySelectorAll(".w-plate img").forEach(function (im) { im.style.maxHeight = ""; });
     });
     var s = slides[cur];
@@ -237,40 +234,16 @@
         imgs.forEach(function (im) { im.style.maxHeight = h + "px"; });
       }
     }
-    if (!body.classList.contains("present")) return;
-    var wt = s.querySelector(".w-text, .t-text");
-    if (!wt) return;
-    var f = 1;
-    while (s.scrollHeight > s.clientHeight + 1 && f > 0.6) {
-      f = Math.round((f - 0.04) * 100) / 100;
-      wt.style.setProperty("--pfit", f);
-    }
   }
   var fitTimers = [];
   function scheduleFit() {
     fitTimers.forEach(clearTimeout);
     /* run again after the slide transition and after late-decoding images */
-    fitTimers = [60, 700, 1600].map(function (ms) { return setTimeout(fitPresent, ms); });
+    fitTimers = [60, 700, 1600].map(function (ms) { return setTimeout(fitPictures, ms); });
   }
   window.addEventListener("resize", scheduleFit);
   slides.forEach(function (sl) {
     sl.querySelectorAll(".w-plate img").forEach(function (im) { im.addEventListener("load", function () { if (sl === slides[cur]) scheduleFit(); }); });
-  });
-
-  /* ---------- Present mode (full screen, larger type, short labels) ---------- */
-  function setPresent(on) {
-    body.classList.toggle("present", on);
-    scheduleFit();
-    var fsEl = doc.fullscreenElement || doc.webkitFullscreenElement;
-    try {
-      if (on && !fsEl && root.requestFullscreen) root.requestFullscreen().catch(function () {});
-      if (!on && fsEl && doc.exitFullscreen) doc.exitFullscreen().catch(function () {});
-    } catch (err) {}
-  }
-  function togglePresent() { setPresent(!body.classList.contains("present")); }
-  doc.addEventListener("fullscreenchange", function () {
-    if (!doc.fullscreenElement && body.classList.contains("present")) body.classList.remove("present");
-    scheduleFit();
   });
 
   /* ---------- Full-screen image viewer with zoom and pan ---------- */
